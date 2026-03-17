@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sensi Generator Pro</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.lordicon.com/lordicon.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="particles-canvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Language Bar -->
+  <div class="lang-bar">
+    <button class="lang-btn active" data-lang="fr" onclick="setLang('fr')"><i class="fa-solid fa-earth-americas"></i> FR</button>
+    <button class="lang-btn" data-lang="en" onclick="setLang('en')"><i class="fa-solid fa-earth-americas"></i> EN</button>
+    <button class="lang-btn" data-lang="es" onclick="setLang('es')"><i class="fa-solid fa-earth-americas"></i> ES</button>
+    <button class="lang-btn" data-lang="pt" onclick="setLang('pt')"><i class="fa-solid fa-earth-americas"></i> PT</button>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="main-card">
+
+      <!-- Header -->
+      <header class="card-header">
+        <div class="header-icon">
+          <lord-icon src="https://cdn.lordicon.com/wloilxuq.json" trigger="loop" delay="2000"
+            colors="primary:#8a2be2,secondary:#ff0040" style="width:52px;height:52px"></lord-icon>
+        </div>
+        <div class="header-text">
+          <h1 data-i18n="title">GERADOR DE SENSI</h1>
+          <p data-i18n="subtitle">OTIMIZADOR DPI & SENSI</p>
+        </div>
+        <div class="header-scan-line"></div>
+      </header>
+
+      <!-- MODE SWITCHER (Basique / Avancee) -->
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="mode-basic-btn" onclick="switchMode('basic')">
+          <i class="fa-solid fa-gauge-simple"></i>
+          <span data-i18n="mode_basic">BASIQUE</span>
+        </button>
+        <button class="mode-btn" id="mode-advanced-btn" onclick="switchMode('advanced')">
+          <i class="fa-solid fa-sliders"></i>
+          <span data-i18n="mode_advanced">SENSI AVANCEE</span>
+        </button>
+      </div>
+
+      <!-- ============================
+           MODE BASIQUE
+           ============================ -->
+      <div id="basic-section">
+
+        <!-- Platform Tabs -->
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" onclick="setPlatform('android', this, 'basic')" role="tab">
+            <i class="fa-brands fa-android"></i>
+            <span data-i18n="tab_android">ANDROID</span>
+          </button>
+          <button class="tab-btn" onclick="setPlatform('ios', this, 'basic')" role="tab">
+            <i class="fa-brands fa-apple"></i>
+            <span data-i18n="tab_ios">iOS</span>
+          </button>
+          <button class="tab-btn" onclick="setPlatform('emulator', this, 'basic')" role="tab">
+            <i class="fa-solid fa-desktop"></i>
+            <span data-i18n="tab_emulator">EMULATEUR</span>
+          </button>
+        </div>
+
+        <!-- Basic Form -->
+        <div class="form-container" id="basic-form">
+          <div class="input-group">
+            <label data-i18n="label_device">MODELE DE L'APPAREIL</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-mobile-screen-button input-icon"></i>
+              <input type="text" id="basic-device-model" data-i18n-placeholder="placeholder_device" placeholder="Ex: Redmi 13C" autocomplete="off" />
+              <div class="autocomplete-dropdown" id="basic-autocomplete"></div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label data-i18n="label_ram">RAM</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-memory input-icon"></i>
+              <input type="text" id="basic-ram" data-i18n-placeholder="placeholder_ram" placeholder="Ex: 8 Go" />
+            </div>
+          </div>
+
+          <button class="main-btn" onclick="generateSensi('basic')">
+            <span class="btn-glow"></span>
+            <i class="fa-solid fa-bolt"></i>
+            <span data-i18n="btn_generate">GENERER LA SENSI</span>
+          </button>
+        </div>
+
+        <!-- Basic Loading -->
+        <div id="basic-loading" class="hidden">
+          <div class="loading-orb">
+            <div class="orb-ring ring-1"></div>
+            <div class="orb-ring ring-2"></div>
+            <div class="orb-ring ring-3"></div>
+            <div class="orb-core"><i class="fa-solid fa-crosshairs"></i></div>
+          </div>
+          <h3 class="loading-title" data-i18n="loading_title">ANALYSE EN COURS</h3>
+          <ul class="steps-list" id="basic-steps">
+            <li id="basic-step1" data-i18n="step1"><i class="fa-solid fa-circle-dot"></i> Analyse du materiel</li>
+            <li id="basic-step2" data-i18n="step2"><i class="fa-solid fa-circle-dot"></i> Calibrage du toucher</li>
+            <li id="basic-step3" data-i18n="step3"><i class="fa-solid fa-circle-dot"></i> Optimisation DPI</li>
+            <li id="basic-step4" data-i18n="step4"><i class="fa-solid fa-circle-dot"></i> Calcul des sensibilites</li>
+          </ul>
+        </div>
+
+        <!-- Basic Result -->
+        <div id="basic-result" class="hidden">
+          <div class="result-header">
+            <div class="result-device-icon">
+              <i class="fa-solid fa-mobile-screen-button" id="basic-res-icon"></i>
+            </div>
+            <div>
+              <h2 id="basic-res-name"></h2>
+              <span class="platform-badge" id="basic-res-badge"></span>
+            </div>
+          </div>
+          <div class="dpi-showcase">
+            <div class="dpi-ring">
+              <svg viewBox="0 0 120 120" class="dpi-svg">
+                <circle cx="60" cy="60" r="52" class="dpi-track"/>
+                <circle cx="60" cy="60" r="52" class="dpi-progress" id="basic-dpi-circle"/>
+              </svg>
+              <div class="dpi-center">
+                <span id="basic-res-dpi">669</span>
+                <small data-i18n="res_dpi">DPI OPTIMAL</small>
+              </div>
+            </div>
+          </div>
+          <div class="sensi-grid" id="basic-sensi-values"></div>
+          <div class="result-actions">
+            <button class="copy-btn" onclick="copyResults('basic')">
+              <i class="fa-solid fa-copy" id="basic-copy-icon"></i>
+              <span data-i18n="btn_copy">COPIER</span>
+            </button>
+            <button class="new-btn" onclick="resetForm('basic')">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span data-i18n="btn_new">NOUVELLE GENERATION</span>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- end #basic-section -->
+
+
+      <!-- ============================
+           MODE SENSI AVANCEE
+           ============================ -->
+      <div id="advanced-section" class="hidden">
+
+        <!-- Platform Tabs (Advanced) -->
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" onclick="setPlatform('android', this, 'advanced')" role="tab">
+            <i class="fa-brands fa-android"></i>
+            <span data-i18n="tab_android">ANDROID</span>
+          </button>
+          <button class="tab-btn" onclick="setPlatform('ios', this, 'advanced')" role="tab">
+            <i class="fa-brands fa-apple"></i>
+            <span data-i18n="tab_ios">iOS</span>
+          </button>
+          <button class="tab-btn" onclick="setPlatform('emulator', this, 'advanced')" role="tab">
+            <i class="fa-solid fa-desktop"></i>
+            <span data-i18n="tab_emulator">EMULATEUR</span>
+          </button>
+        </div>
+
+        <!-- Advanced Form -->
+        <div class="form-container" id="advanced-form">
+          <div class="input-group">
+            <label data-i18n="label_device">MODELE DE L'APPAREIL</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-mobile-screen-button input-icon"></i>
+              <input type="text" id="adv-device-model" data-i18n-placeholder="placeholder_device" placeholder="Ex: Redmi 13C" autocomplete="off" />
+              <div class="autocomplete-dropdown" id="adv-autocomplete"></div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="input-group">
+              <label data-i18n="label_ram">RAM</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-memory input-icon"></i>
+                <input type="text" id="adv-ram" data-i18n-placeholder="placeholder_ram" placeholder="Ex: 8 Go" />
+              </div>
+            </div>
+            <div class="input-group">
+              <label data-i18n="label_storage">STOCKAGE</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-hard-drive input-icon"></i>
+                <input type="text" id="adv-storage" data-i18n-placeholder="placeholder_storage" placeholder="Ex: 256 Go" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="input-group">
+              <label data-i18n="label_resolution">RESOLUTION</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-display input-icon"></i>
+                <input type="text" id="adv-resolution" placeholder="1080x2400" />
+              </div>
+            </div>
+            <div class="input-group">
+              <label data-i18n="label_gpu">GPU</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-microchip input-icon"></i>
+                <input type="text" id="adv-gpu" data-i18n-placeholder="placeholder_gpu" placeholder="Ex: Adreno 619" />
+              </div>
+            </div>
+          </div>
+
+          <button class="main-btn" onclick="generateSensi('advanced')">
+            <span class="btn-glow"></span>
+            <i class="fa-solid fa-bolt"></i>
+            <span data-i18n="btn_generate">GENERER LA SENSI</span>
+          </button>
+        </div>
+
+        <!-- Advanced Loading -->
+        <div id="adv-loading" class="hidden">
+          <div class="loading-orb">
+            <div class="orb-ring ring-1"></div>
+            <div class="orb-ring ring-2"></div>
+            <div class="orb-ring ring-3"></div>
+            <div class="orb-core"><i class="fa-solid fa-crosshairs"></i></div>
+          </div>
+          <h3 class="loading-title" data-i18n="loading_title">ANALYSE EN COURS</h3>
+          <ul class="steps-list" id="adv-steps">
+            <li id="adv-step1" data-i18n="step1"><i class="fa-solid fa-circle-dot"></i> Analyse du materiel</li>
+            <li id="adv-step2" data-i18n="step2"><i class="fa-solid fa-circle-dot"></i> Calibrage du toucher</li>
+            <li id="adv-step3" data-i18n="step3"><i class="fa-solid fa-circle-dot"></i> Optimisation DPI</li>
+            <li id="adv-step4" data-i18n="step4"><i class="fa-solid fa-circle-dot"></i> Calcul des sensibilites</li>
+          </ul>
+        </div>
+
+        <!-- Advanced Result -->
+        <div id="adv-result" class="hidden">
+          <div class="result-header">
+            <div class="result-device-icon">
+              <i class="fa-solid fa-mobile-screen-button" id="adv-res-icon"></i>
+            </div>
+            <div>
+              <h2 id="adv-res-name"></h2>
+              <span class="platform-badge" id="adv-res-badge"></span>
+            </div>
+          </div>
+          <div class="dpi-showcase">
+            <div class="dpi-ring">
+              <svg viewBox="0 0 120 120" class="dpi-svg">
+                <circle cx="60" cy="60" r="52" class="dpi-track"/>
+                <circle cx="60" cy="60" r="52" class="dpi-progress" id="adv-dpi-circle"/>
+              </svg>
+              <div class="dpi-center">
+                <span id="adv-res-dpi">669</span>
+                <small data-i18n="res_dpi">DPI OPTIMAL</small>
+              </div>
+            </div>
+          </div>
+          <div class="sensi-grid" id="adv-sensi-values"></div>
+          <div class="result-actions">
+            <button class="copy-btn" onclick="copyResults('advanced')">
+              <i class="fa-solid fa-copy" id="adv-copy-icon"></i>
+              <span data-i18n="btn_copy">COPIER</span>
+            </button>
+            <button class="new-btn" onclick="resetForm('advanced')">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span data-i18n="btn_new">NOUVELLE GENERATION</span>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- end #advanced-section -->
+
+
+      <!-- Footer -->
+      <footer class="card-footer">
+        <lord-icon src="https://cdn.lordicon.com/jxhgzthg.json" trigger="loop" delay="3000"
+          colors="primary:#8a2be2" style="width:18px;height:18px"></lord-icon>
+        <span data-i18n="footer">Optimise pour Free Fire</span>
+        <lord-icon src="https://cdn.lordicon.com/jxhgzthg.json" trigger="loop" delay="3000"
+          colors="primary:#ff0040" style="width:18px;height:18px"></lord-icon>
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="particles.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
